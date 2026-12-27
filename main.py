@@ -32,7 +32,11 @@ def main():
     os.makedirs("/output", exist_ok=True)
     dst = "/output/PREDICTED.json"
     if os.path.abspath(src) != os.path.abspath(dst):
-        shutil.copyfile(src, dst)
+        # Write via a temp file in the same directory, then rename, so
+        # a scorer reading /output mid-copy never sees a torn receipt.
+        tmp = dst + ".tmp"
+        shutil.copyfile(src, tmp)
+        os.replace(tmp, dst)
     print(f"copied {src} -> {dst} ({os.path.getsize(dst)} bytes)")
     return 0
 
